@@ -1,0 +1,13 @@
+package server
+
+import (
+	"net/http"
+
+	"planner/pkg/api"
+)
+
+func Run() error {
+	api.Init()
+	http.Handle("/", http.FileServer(http.Dir("web")))
+	return http.ListenAndServe(":7540", nil)
+}
