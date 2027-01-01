@@ -5,6 +5,8 @@ import (
 	"errors"
 )
 
+var ErrTaskNotFound = errors.New("Task not found")
+
 type Task struct {
 	ID      string `json:"id"`
 	Date    string `json:"date"`
@@ -42,7 +44,7 @@ func GetTask(id string) (*Task, error) {
 	var t Task
 	err := db.QueryRow("SELECT id, date, title, comment, repeat FROM scheduler WHERE id = ?", id).Scan(&t.ID, &t.Date, &t.Title, &t.Comment, &t.Repeat)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, errors.New("Task not found")
+		return nil, ErrTaskNotFound
 	}
 	if err != nil {
 		return nil, err
@@ -60,7 +62,7 @@ func change(query string, args ...any) error {
 		return err
 	}
 	if count == 0 {
-		return errors.New("Task not found")
+		return ErrTaskNotFound
 	}
 	return nil
 }

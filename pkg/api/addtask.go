@@ -1,9 +1,10 @@
 package api
 
 import (
-	"io"
 	"encoding/json"
 	"errors"
+	"io"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -56,13 +57,15 @@ func readTask(r *http.Request) (db.Task, error) {
 func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	task, err := readTask(r)
 	if err != nil {
-		writeError(w, err)
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeError(w, err)
+		log.Printf("Failed to add task: %v", err)
+		writeError(w, http.StatusInternalServerError, "Internal error")
 		return
 	}
-	writeJSON(w, map[string]string{"id": strconv.FormatInt(id, 10)})
+	writeJSON(w, http.StatusOK, map[string]string{"id": strconv.FormatInt(id, 10)})
 }

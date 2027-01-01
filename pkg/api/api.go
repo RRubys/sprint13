@@ -18,13 +18,14 @@ func Init() {
 	http.HandleFunc("DELETE /api/task", deleteTaskHandler)
 }
 
-func writeJSON(w http.ResponseWriter, data any) {
+func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(data); err != nil {
 		return
 	}
 }
 
-func writeError(w http.ResponseWriter, err error) {
-	writeJSON(w, map[string]string{"error": err.Error()})
+func writeError(w http.ResponseWriter, status int, message string) {
+	writeJSON(w, status, map[string]string{"error": message})
 }

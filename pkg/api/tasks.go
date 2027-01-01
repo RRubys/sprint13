@@ -1,6 +1,7 @@
 package api
 
 import (
+	"log"
 	"net/http"
 
 	"planner/pkg/db"
@@ -9,8 +10,9 @@ import (
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	tasks, err := db.Tasks(50)
 	if err != nil {
-		writeError(w, err)
+		log.Printf("Failed to get tasks: %v", err)
+		writeError(w, http.StatusInternalServerError, "Internal error")
 		return
 	}
-	writeJSON(w, map[string][]db.Task{"tasks": tasks})
+	writeJSON(w, http.StatusOK, map[string][]db.Task{"tasks": tasks})
 }
